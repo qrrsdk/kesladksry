@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Master Data — Admin Tim Biomedis</title>
+<style>
+:root{--ink:#1a1a1a;--mut:#5a5a5a;--line:#ddd;--acc:#0b5fff;--warn:#8a5a00;--warnbg:#fff4d6;--okbg:#e8f5e9;--bad:#9b1c1c;--badbg:#fdecec}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:#f7f7f5;font-size:18px;line-height:1.55}
+header{background:#10243e;color:#fff;padding:18px 16px}
+header.admin{background:#3d1a4d}
+header h1{margin:0;font-size:22px}
+header p{margin:6px 0 0;color:#cdd8e6;font-size:15px}
+main{max-width:860px;margin:0 auto;padding:16px 14px 60px}
+.banner{background:var(--warnbg);border:1px solid #e0c36a;color:var(--warn);border-radius:10px;padding:12px 14px;font-size:15px;margin:0 0 14px}
+.banner.bad{background:var(--badbg);border:1px solid #e8a0a0;color:var(--bad);font-weight:700}
+.banner.info{background:#eef3ff;border:1px solid #c3d3f5;color:#0b3d91}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:0 0 12px}
+.card h2{margin:0 0 4px;font-size:20px}
+.card h3{margin:18px 0 6px;font-size:18px}
+.meta{color:var(--mut);font-size:15px}
+.meta b{color:var(--ink)}
+.kv{display:grid;grid-template-columns:130px 1fr;gap:4px 10px;font-size:17px;margin:10px 0}
+.kv dt{color:var(--mut)}
+.kv dd{margin:0}
+input[type=search],select{width:100%;font-size:18px;padding:12px;border:1px solid #bbb;border-radius:10px;background:#fff;margin:0 0 10px}
+.row{display:flex;gap:10px}.row>*{flex:1}
+a.btn,button.btn{display:inline-block;background:var(--acc);color:#fff;text-decoration:none;font-weight:700;padding:12px 18px;border-radius:10px;font-size:17px;border:0;cursor:pointer;font-family:inherit}
+a.btn.ghost,button.btn.ghost{background:#fff;color:var(--acc);border:2px solid var(--acc)}
+button.btn.small,a.btn.small{padding:8px 12px;font-size:15px;margin:2px 4px 2px 0}
+ul,ol{margin:6px 0;padding-left:22px}
+li{margin:4px 0}
+.label{display:inline-block;background:#eef3ff;color:#0b3d91;border:1px solid #c3d3f5;border-radius:999px;padding:3px 10px;font-size:14px;font-weight:700}
+.badge{display:inline-block;border-radius:999px;padding:3px 10px;font-size:14px;font-weight:700}
+.badge.aktif{background:var(--okbg);color:#1b5e20}
+.badge.rusak{background:var(--badbg);color:var(--bad)}
+.badge.perawatan{background:var(--warnbg);color:var(--warn)}
+.badge.nonaktif{background:#eee;color:var(--mut)}
+.small{font-size:14px;color:var(--mut)}
+.count{font-size:15px;color:var(--mut);margin:0 0 10px}
+footer{color:var(--mut);font-size:14px;text-align:center;padding:20px}
+@media (max-width:520px){body{font-size:17px}.kv{grid-template-columns:110px 1fr}}
+</style>
+</head>
+<body>
+<header class="admin"><h1>Master Data — Admin Tim Biomedis</h1><p>Halaman admin. Jangan bagikan URL ini ke user ruangan. Perubahan data dilakukan di Google Sheet master, bukan di halaman ini.</p></header>
+<main id="app"><p>Memuat data&hellip;</p></main>
+<footer>SOP UMUM — bukan pengganti manual resmi pabrikan dan bukan pengganti kebijakan RS.<br>Data inventori internal. Jangan disebarluaskan.</footer>
+<script src="data/inventory.js"></script>
+<script src="data/sop.js"></script>
+<script>
+(function(){
+  var app=document.getElementById('app');
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function sopFor(item){var m=window.JENIS_TO_SOP||{};var sid=m[item.nama_kanonik];return (window.SOP_TEMPLATES||{})[sid]||null;}
+function banner(){return '<p class="banner"><b>SOP UMUM</b> — bukan pengganti manual resmi pabrikan dan bukan pengganti kebijakan RS. Jika ada perbedaan, ikuti manual resmi alat ini (Merek + Type/Model) dan instruksi dokter / penanggung jawab ruangan.</p>';}
+function statusBadge(st){var c=(st||'Aktif').toLowerCase();return '<span class="badge '+c+'">'+esc(st||'Aktif')+'</span>';}
+function statusWarning(st){
+  if(!st||st==='Aktif')return '';
+  var msg={'Rusak':'Status alat: Rusak — JANGAN gunakan alat ini. Laporkan ke tim biomedis.',
+           'Perawatan':'Status alat: Perawatan — alat sedang diperbaiki. JANGAN gunakan sebelum dinyatakan siap.',
+           'Nonaktif':'Status alat: Nonaktif — alat sudah tidak dipakai.'}[st];
+  return '<p class="banner bad">'+esc(msg||('Status alat: '+st))+'</p>';
+}
+function detailHTML(item){
+  var sop=sopFor(item);
+  var h=statusWarning(item.status);
+  h+='<div class="card"><span class="label">'+esc(item.tim)+' &middot; '+esc(item.tim_nama)+'</span> '+statusBadge(item.status);
+  h+='<h2>'+esc(item.nama_kanonik)+'</h2>';
+  h+='<dl class="kv">';
+  h+='<dt>NO Intern</dt><dd><b>'+esc(item.no_intern)+'</b></dd>';
+  h+='<dt>Nama alat</dt><dd>'+esc(item.nama_alat)+'</dd>';
+  h+='<dt>Merek</dt><dd>'+esc(item.merek)+'</dd>';
+  h+='<dt>Type/Model</dt><dd>'+esc(item.type)+'</dd>';
+  h+='<dt>Daya</dt><dd>'+esc(item.daya)+'</dd>';
+  h+='<dt>Ruang</dt><dd>'+esc(item.ruang)+'</dd>';
+  h+='<dt>Departemen</dt><dd>'+esc(item.departemen)+'</dd>';
+  h+='<dt>Status</dt><dd>'+esc(item.status||'Aktif')+'</dd>';
+  h+='</dl></div>';
+  if(!sop){h+='<div class="card"><p>SOP untuk jenis alat ini belum tersedia. Ikuti manual resmi alat ini dan instruksi penanggung jawab ruangan.</p></div>';return h;}
+  h+='<div class="card"><h2>'+esc(sop.judul)+'</h2>'+banner();
+  h+='<p class="small">Jenis: '+esc(item.nama_kanonik)+' &middot; Tingkat: SOP umum &middot; Jumlah unit jenis ini: '+esc((window.JENIS_JUMLAH||{})[item.nama_kanonik]||'')+'</p>';
+  function sec(t,arr,ordered){if(!arr||!arr.length)return '';var tag=ordered?'ol':'ul';var s='<h3>'+t+'</h3><'+tag+'>';arr.forEach(function(x){s+='<li>'+esc(x)+'</li>';});return s+'</'+tag+'>';}
+  h+=sec('Persiapan',sop.persiapan);
+  h+=sec('Langkah pengoperasian',sop.langkah,true);
+  h+=sec('Setelah dipakai',sop.setelah_pakai);
+  h+=sec('Keselamatan',sop.keselamatan);
+  if(sop.troubleshooting&&sop.troubleshooting.length){h+='<h3>Bila ada masalah</h3><ul>';sop.troubleshooting.forEach(function(t){h+='<li><b>'+esc(t.gejala)+':</b> '+esc(t.tindakan)+'</li>';});h+='</ul>';}
+  if(sop.catatan){h+='<p class="small">'+esc(sop.catatan)+'</p>';}
+  h+='<h3>Manual resmi</h3><p>'+esc(sop.manual_resmi_catatan||'Manual resmi belum diverifikasi — cari di situs resmi pabrikan berdasarkan Merek + Type/Model di atas.')+'</p>';
+  h+='</div>';
+  return h;
+}
+  function helpHTML(title, body){
+    return '<div class="card" id="help"><h2>'+esc(title)+'</h2>'+body+'<p><button class="btn ghost small" onclick="document.getElementById(\'help\').remove()">Tutup</button></p></div>';
+  }
+  function sheetSteps(tab){
+    return '<ol><li>Buka Google Sheet master <b>Master Inventori Alat</b> (akun Google khusus proyek) &rarr; tab <b>'+esc(tab)+'</b>.</li><li>Ubah sel yang perlu, lalu isi kolom <b>Catatan Perubahan</b>, <b>Terakhir Diubah</b>, dan <b>Diubah Oleh</b>.</li><li>Simpan otomatis di Sheet. Lalu unduh tiap tab sebagai CSV (File &gt; Download &gt; CSV).</li><li>Jalankan <b>scripts/sync_from_sheet.py</b> dengan kedua file CSV itu (mode --dry-run dulu), lalu publish ulang file situs.</li></ol>';
+  }
+  window.editAlat=function(nid){
+    var it=null;
+    for(var i=0;i<window.INVENTORY.length;i++){if(window.INVENTORY[i].no_intern===nid){it=window.INVENTORY[i];break;}}
+    if(!it)return;
+    var h=helpHTML('Edit alat '+nid,
+      '<p>Alat: <b>'+esc(it.nama_kanonik)+'</b> &middot; '+esc(it.merek)+' '+esc(it.type)+' &middot; '+esc(it.ruang)+'</p>'
+      +'<p>Yang bisa diubah di tab <b>Alat</b>: Ruang, Departemen, Merek, Type/Model, Daya, Status (Aktif / Rusak / Perawatan / Nonaktif).</p>'
+      +sheetSteps('Alat')
+      +'<p class="small">NO Intern tidak boleh diubah — itu kunci QR alat ini. Bila NO Intern salah, hapus barisnya dan buat alat baru.</p>');
+    showHelp(h);
+  };
+  window.editSop=function(jenis){
+    var h=helpHTML('Edit SOP jenis: '+jenis,
+      '<p>Ubah baris jenis <b>'+esc(jenis)+'</b> di tab <b>SOP</b>. Tiap poin dipisah baris baru di dalam sel; troubleshooting ditulis <b>Gejala: tindakan</b> per baris.</p>'
+      +sheetSteps('SOP')
+      +'<p class="small">Perubahan SOP jenis ini berlaku untuk semua unit jenis yang sama. Tautan manual resmi hanya diisi bila sudah terverifikasi dari situs resmi pabrikan.</p>');
+    showHelp(h);
+  };
+  window.addAlat=function(){
+    var h=helpHTML('Tambah alat baru',
+      '<p>Tambah <b>satu baris baru</b> di tab <b>Alat</b> dengan NO Intern yang <b>unik</b> (belum pernah dipakai). Isi Nama Kanonik sesuai jenisnya.</p>'
+      +'<p>Bila jenisnya baru (belum ada di tab SOP), tambahkan juga satu baris baru di tab <b>SOP</b> untuk jenis itu — kalau tidak, alat baru memakai SOP umum kategori TIM-nya.</p>'
+      +sheetSteps('Alat')
+      +'<p class="small">Setelah sinkronisasi, QR baru untuk alat ini dibuat otomatis dan siap dicetak.</p>');
+    showHelp(h);
+  };
+  window.delAlat=function(nid){
+    var h=helpHTML('Hapus alat '+nid,
+      '<p>Hapus <b>baris alat ini</b> di tab <b>Alat</b>. Bila alat hanya rusak / tidak dipakai sementara, lebih baik ubah Status menjadi <b>Rusak</b> atau <b>Nonaktif</b> daripada menghapus.</p>'
+      +sheetSteps('Alat')
+      +'<p class="small">Setelah sinkronisasi, QR alat yang dihapus akan menampilkan \'Alat tidak ditemukan\'. Beri tahu tim bila ada label QR yang harus dilepas dari alatnya.</p>');
+    showHelp(h);
+  };
+  function showHelp(h){
+    var old=document.getElementById('help'); if(old)old.remove();
+    var wrap=document.getElementById('helpholder');
+    wrap.innerHTML=h; wrap.scrollIntoView();
+  }
+  function listHTML(){
+    var h='<div class="banner info"><b>Cara mengubah data:</b> edit dilakukan di Google Sheet master (tab Alat / SOP), lalu sinkronisasi ke situs. Halaman ini hanya menampilkan master data — bukan editor. <button class="btn ghost small" onclick="addAlat()">+ Tambah alat baru</button></div>';
+    h+='<div id="helpholder"></div>';
+    h+='<div class="card"><label for="q"><b>Cari alat</b></label><input id="q" type="search" placeholder="Nama alat, NO Intern, atau ruang&hellip;" autocomplete="off">';
+    h+='<div class="row"><select id="tim"><option value="">Semua TIM</option><option value="TIM001">TIM001 — Life Support</option><option value="TIM002">TIM002 — Bedah Anesthesi</option><option value="TIM003">TIM003 — Laboratorium</option><option value="TIM004">TIM004 — Teraupetic</option><option value="TIM005">TIM005 — Diagnostic</option><option value="TIM006">TIM006 — Radiologi</option></select>';
+    h+='<select id="status"><option value="">Semua status</option><option>Aktif</option><option>Rusak</option><option>Perawatan</option><option>Nonaktif</option></select></div>';
+    h+='<p class="small">Total '+window.INVENTORY.length+' alat. Ketik untuk mencari, atau pilih TIM / status.</p></div>';
+    h+='<p class="count" id="count"></p><div id="list"></div>';
+    return h;
+  }
+  function renderList(){
+    var q=(document.getElementById('q').value||'').toLowerCase();
+    var tim=document.getElementById('tim').value;
+    var st=document.getElementById('status').value;
+    var out=[];
+    for(var i=0;i<window.INVENTORY.length;i++){
+      var it=window.INVENTORY[i];
+      if(tim&&it.tim!==tim)continue;
+      if(st&&(it.status||'Aktif')!==st)continue;
+      if(q){var hay=(it.nama_kanonik+' '+it.nama_alat+' '+it.no_intern+' '+it.ruang+' '+it.merek+' '+it.type+' '+it.departemen).toLowerCase();if(hay.indexOf(q)<0)continue;}
+      out.push(it);
+      if(out.length>=200)break;
+    }
+    document.getElementById('count').textContent=out.length>=200?'Menampilkan 200 pertama dari hasil pencarian. Persempit pencarian untuk melihat yang lain.':('Ditemukan '+out.length+' alat.');
+    var h='';
+    out.forEach(function(it){
+      h+='<div class="card"><h2>'+esc(it.nama_kanonik)+' '+statusBadge(it.status)+'</h2><p class="meta"><b>'+esc(it.no_intern)+'</b> &middot; '+esc(it.merek)+' &middot; '+esc(it.type)+'<br>'+esc(it.ruang)+' &middot; '+esc(it.departemen)+' &middot; '+esc(it.tim)+'</p>'
+      +'<a class="btn small" href="index.html?id='+encodeURIComponent(it.no_intern)+'">Lihat SOP</a>'
+      +'<button class="btn ghost small" onclick="editAlat(\''+esc(it.no_intern)+'\')">Edit alat</button>'
+      +'<button class="btn ghost small" onclick="editSop(\''+esc(it.nama_kanonik)+'\')">Edit SOP</button>'
+      +'<button class="btn ghost small" onclick="delAlat(\''+esc(it.no_intern)+'\')">Hapus</button></div>';
+    });
+    if(!out.length)h='<div class="card"><p>Tidak ditemukan. Periksa ejaan atau NO Intern-nya.</p></div>';
+    document.getElementById('list').innerHTML=h;
+  }
+  app.innerHTML=listHTML();
+  document.getElementById('q').addEventListener('input',renderList);
+  document.getElementById('tim').addEventListener('change',renderList);
+  document.getElementById('status').addEventListener('change',renderList);
+  renderList();
+})();
+</script>
+</body>
+</html>
