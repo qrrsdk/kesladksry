@@ -95,7 +95,6 @@ function detailHTML(item){
   if(sop.troubleshooting&&sop.troubleshooting.length){h+='<h3>Bila ada masalah</h3><ul>';sop.troubleshooting.forEach(function(t){h+='<li><b>'+esc(t.gejala)+':</b> '+esc(t.tindakan)+'</li>';});h+='</ul>';}
   if(sop.catatan){h+='<p class="small">'+esc(sop.catatan)+'</p>';}
   if(sop.manual_resmi){h+='<h3>Manual resmi</h3><p><a href="'+esc(sop.manual_resmi)+'" target="_blank" rel="noopener">Buka manual resmi</a></p><p class="small">'+esc(sop.manual_resmi_catatan||'')+'</p>';}
-  else{h+='<h3>Manual resmi</h3><p>'+esc(sop.manual_resmi_catatan||'Manual resmi: cari di situs resmi pabrikan berdasarkan Merek + Type/Model di atas.')+'</p>';}
   h+='</div>';
   return h;
 }
