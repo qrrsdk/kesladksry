@@ -47,7 +47,6 @@ footer{color:var(--mut);font-size:14px;text-align:center;padding:20px}
 <body>
 <header><h1>SOP Alat</h1><p>Scan QR pada alat &rarr; halaman ini menampilkan identitas alat dan SOP pengoperasiannya.</p></header>
 <main id="app"><p>Memuat data&hellip;</p></main>
-<footer>SOP alat.<br>Data inventori internal. Jangan disebarluaskan.</footer>
 <script src="data/inventory.js"></script>
 <script src="data/sop.js"></script>
 <script>
@@ -95,7 +94,6 @@ function detailHTML(item){
   if(sop.troubleshooting&&sop.troubleshooting.length){h+='<h3>Bila ada masalah</h3><ul>';sop.troubleshooting.forEach(function(t){h+='<li><b>'+esc(t.gejala)+':</b> '+esc(t.tindakan)+'</li>';});h+='</ul>';}
   if(sop.catatan){h+='<p class="small">'+esc(sop.catatan)+'</p>';}
   if(sop.manual_resmi){h+='<h3>Manual resmi</h3><p><a href="'+esc(sop.manual_resmi)+'" target="_blank" rel="noopener">Buka manual resmi</a></p><p class="small">'+esc(sop.manual_resmi_catatan||'')+'</p>';}
-  else{h+='<h3>Manual resmi</h3><p>'+esc(sop.manual_resmi_catatan||'Manual resmi: cari di situs resmi pabrikan berdasarkan Merek + Type/Model di atas.')+'</p>';}
   h+='</div>';
   return h;
 }
