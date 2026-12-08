@@ -47,7 +47,7 @@ footer{color:var(--mut);font-size:14px;text-align:center;padding:20px}
 <body>
 <header class="admin"><h1>Master Data — Admin Tim Biomedis</h1><p>Halaman admin. Jangan bagikan URL ini ke user ruangan. Perubahan data dilakukan di Google Sheet master, bukan di halaman ini.</p></header>
 <main id="app"><p>Memuat data&hellip;</p></main>
-<footer>SOP UMUM — bukan pengganti manual resmi pabrikan dan bukan pengganti kebijakan RS.<br>Data inventori internal. Jangan disebarluaskan.</footer>
+<footer>SOP alat.<br>Data inventori internal. Jangan disebarluaskan.</footer>
 <script src="data/inventory.js"></script>
 <script src="data/sop.js"></script>
 <script>
@@ -55,7 +55,12 @@ footer{color:var(--mut);font-size:14px;text-align:center;padding:20px}
   var app=document.getElementById('app');
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function sopFor(item){var m=window.JENIS_TO_SOP||{};var sid=m[item.nama_kanonik];return (window.SOP_TEMPLATES||{})[sid]||null;}
-function banner(){return '<p class="banner"><b>SOP UMUM</b> — bukan pengganti manual resmi pabrikan dan bukan pengganti kebijakan RS. Jika ada perbedaan, ikuti manual resmi alat ini (Merek + Type/Model) dan instruksi dokter / penanggung jawab ruangan.</p>';}
+function banner(sop){
+  if(sop&&sop.sumber_sop==='manual_resmi'){return '<p class="banner info"><b>Disusun berdasarkan manual resmi</b> — '+esc(sop.sumber_keterangan||'')+'.</p>';}
+  if(sop&&sop.sumber_sop==='panduan_klinik_tepercaya'){return '<p class="banner info"><b>Disusun berdasarkan panduan klinik tepercaya</b> — '+esc(sop.sumber_keterangan||'')+'.</p>';}
+  return '<p class="banner"><b>SOP Umum</b></p>';
+}
+function tingkatLabel(sop){if(!sop)return 'SOP umum';if(sop.sumber_sop==='manual_resmi')return 'Berdasarkan manual resmi';if(sop.sumber_sop==='panduan_klinik_tepercaya')return 'Berdasarkan panduan klinik tepercaya';return 'SOP umum';}
 function statusBadge(st){var c=(st||'Aktif').toLowerCase();return '<span class="badge '+c+'">'+esc(st||'Aktif')+'</span>';}
 function statusWarning(st){
   if(!st||st==='Aktif')return '';
@@ -80,8 +85,8 @@ function detailHTML(item){
   h+='<dt>Status</dt><dd>'+esc(item.status||'Aktif')+'</dd>';
   h+='</dl></div>';
   if(!sop){h+='<div class="card"><p>SOP untuk jenis alat ini belum tersedia. Ikuti manual resmi alat ini dan instruksi penanggung jawab ruangan.</p></div>';return h;}
-  h+='<div class="card"><h2>'+esc(sop.judul)+'</h2>'+banner();
-  h+='<p class="small">Jenis: '+esc(item.nama_kanonik)+' &middot; Tingkat: SOP umum &middot; Jumlah unit jenis ini: '+esc((window.JENIS_JUMLAH||{})[item.nama_kanonik]||'')+'</p>';
+  h+='<div class="card"><h2>'+esc(sop.judul)+'</h2>'+banner(sop);
+  h+='<p class="small">Jenis: '+esc(item.nama_kanonik)+' &middot; Tingkat: '+esc(tingkatLabel(sop))+' &middot; Jumlah unit jenis ini: '+esc((window.JENIS_JUMLAH||{})[item.nama_kanonik]||'')+'</p>';
   function sec(t,arr,ordered){if(!arr||!arr.length)return '';var tag=ordered?'ol':'ul';var s='<h3>'+t+'</h3><'+tag+'>';arr.forEach(function(x){s+='<li>'+esc(x)+'</li>';});return s+'</'+tag+'>';}
   h+=sec('Persiapan',sop.persiapan);
   h+=sec('Langkah pengoperasian',sop.langkah,true);
@@ -89,7 +94,8 @@ function detailHTML(item){
   h+=sec('Keselamatan',sop.keselamatan);
   if(sop.troubleshooting&&sop.troubleshooting.length){h+='<h3>Bila ada masalah</h3><ul>';sop.troubleshooting.forEach(function(t){h+='<li><b>'+esc(t.gejala)+':</b> '+esc(t.tindakan)+'</li>';});h+='</ul>';}
   if(sop.catatan){h+='<p class="small">'+esc(sop.catatan)+'</p>';}
-  h+='<h3>Manual resmi</h3><p>'+esc(sop.manual_resmi_catatan||'Manual resmi belum diverifikasi — cari di situs resmi pabrikan berdasarkan Merek + Type/Model di atas.')+'</p>';
+  if(sop.manual_resmi){h+='<h3>Manual resmi</h3><p><a href="'+esc(sop.manual_resmi)+'" target="_blank" rel="noopener">Buka manual resmi</a></p><p class="small">'+esc(sop.manual_resmi_catatan||'')+'</p>';}
+  else{h+='<h3>Manual resmi</h3><p>'+esc(sop.manual_resmi_catatan||'Manual resmi: cari di situs resmi pabrikan berdasarkan Merek + Type/Model di atas.')+'</p>';}
   h+='</div>';
   return h;
 }
