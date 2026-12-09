@@ -54,13 +54,14 @@ footer{color:var(--mut);font-size:14px;text-align:center;padding:20px}
 (function(){
   var app=document.getElementById('app');
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
-function sopFor(item){var m=window.JENIS_TO_SOP||{};var sid=m[item.nama_kanonik];return (window.SOP_TEMPLATES||{})[sid]||null;}
+function sopFor(item){var m=window.JENIS_TO_SOP||{};var sid=item.sop_id||m[item.nama_kanonik];return (window.SOP_TEMPLATES||{})[sid]||null;}
 function banner(sop){
   if(sop&&sop.sumber_sop==='manual_resmi'){return '<p class="banner info"><b>Disusun berdasarkan manual resmi</b> — '+esc(sop.sumber_keterangan||'')+'.</p>';}
   if(sop&&sop.sumber_sop==='panduan_klinik_tepercaya'){return '<p class="banner info"><b>Disusun berdasarkan panduan klinik tepercaya</b> — '+esc(sop.sumber_keterangan||'')+'.</p>';}
+  if(sop&&sop.sumber_sop==='sop_lokal'){return '<p class="banner info"><b>SOP lokal RS</b> — '+esc(sop.sumber_keterangan||'')+'.</p>';}
   return '<p class="banner"><b>SOP Umum</b></p>';
 }
-function tingkatLabel(sop){if(!sop)return 'SOP umum';if(sop.sumber_sop==='manual_resmi')return 'Berdasarkan manual resmi';if(sop.sumber_sop==='panduan_klinik_tepercaya')return 'Berdasarkan panduan klinik tepercaya';return 'SOP umum';}
+function tingkatLabel(sop){if(!sop)return 'SOP umum';if(sop.sumber_sop==='manual_resmi')return 'Berdasarkan manual resmi';if(sop.sumber_sop==='panduan_klinik_tepercaya')return 'Berdasarkan panduan klinik tepercaya';if(sop.sumber_sop==='sop_lokal')return 'SOP lokal RS';return 'SOP umum';}
 function statusBadge(st){var c=(st||'Aktif').toLowerCase();return '<span class="badge '+c+'">'+esc(st||'Aktif')+'</span>';}
 function statusWarning(st){
   if(!st||st==='Aktif')return '';
@@ -110,7 +111,7 @@ function detailHTML(item){
     if(!it)return;
     var h=helpHTML('Edit alat '+nid,
       '<p>Alat: <b>'+esc(it.nama_kanonik)+'</b> &middot; '+esc(it.merek)+' '+esc(it.type)+' &middot; '+esc(it.ruang)+'</p>'
-      +'<p>Yang bisa diubah di tab <b>Alat</b>: Ruang, Departemen, Merek, Type/Model, Daya, Status (Aktif / Rusak / Perawatan / Nonaktif).</p>'
+      +'<p>Yang bisa diubah di tab <b>Alat</b>: Ruang, Departemen, Merek, Type/Model, Daya, Status (Aktif / Rusak / Perawatan / Nonaktif). Kolom <b>sop_id</b> hanya untuk unit khusus ber-SOP sendiri — kosongkan untuk alat biasa, jangan mengarang nilainya.</p>'
       +sheetSteps('Alat')
       +'<p class="small">NO Intern tidak boleh diubah — itu kunci QR alat ini. Bila NO Intern salah, hapus barisnya dan buat alat baru.</p>');
     showHelp(h);
