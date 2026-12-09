@@ -57,10 +57,10 @@ function sopFor(item){var m=window.JENIS_TO_SOP||{};var sid=item.sop_id||m[item.
 function banner(sop){
   if(sop&&sop.sumber_sop==='manual_resmi'){return '<p class="banner info"><b>Disusun berdasarkan manual resmi</b> — '+esc(sop.sumber_keterangan||'')+'.</p>';}
   if(sop&&sop.sumber_sop==='panduan_klinik_tepercaya'){return '<p class="banner info"><b>Disusun berdasarkan panduan klinik tepercaya</b> — '+esc(sop.sumber_keterangan||'')+'.</p>';}
-  if(sop&&sop.sumber_sop==='sop_lokal'){return '<p class="banner info"><b>SOP lokal RS</b> — '+esc(sop.sumber_keterangan||'')+'.</p>';}
+  if(sop&&sop.sumber_sop==='sop_lokal'){return '<p class="banner info"><b>Prosedur resmi RS</b></p>';}
   return '<p class="banner"><b>SOP Umum</b></p>';
 }
-function tingkatLabel(sop){if(!sop)return 'SOP umum';if(sop.sumber_sop==='manual_resmi')return 'Berdasarkan manual resmi';if(sop.sumber_sop==='panduan_klinik_tepercaya')return 'Berdasarkan panduan klinik tepercaya';if(sop.sumber_sop==='sop_lokal')return 'SOP lokal RS';return 'SOP umum';}
+function tingkatLabel(sop){if(!sop)return 'SOP umum';if(sop.sumber_sop==='manual_resmi')return 'Berdasarkan manual resmi';if(sop.sumber_sop==='panduan_klinik_tepercaya')return 'Berdasarkan panduan klinik tepercaya';if(sop.sumber_sop==='sop_lokal')return 'Prosedur resmi RS';return 'SOP umum';}
 function statusBadge(st){var c=(st||'Aktif').toLowerCase();return '<span class="badge '+c+'">'+esc(st||'Aktif')+'</span>';}
 function statusWarning(st){
   if(!st||st==='Aktif')return '';
