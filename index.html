@@ -2,113 +2,15 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>SOP Alat</title>
-<style>
-:root{--ink:#1a1a1a;--mut:#5a5a5a;--line:#ddd;--acc:#0b5fff;--warn:#8a5a00;--warnbg:#fff4d6;--okbg:#e8f5e9;--bad:#9b1c1c;--badbg:#fdecec}
-*{box-sizing:border-box}
-body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:#f7f7f5;font-size:18px;line-height:1.55}
-header{background:#10243e;color:#fff;padding:18px 16px}
-header.admin{background:#3d1a4d}
-header h1{margin:0;font-size:22px}
-header p{margin:6px 0 0;color:#cdd8e6;font-size:15px}
-main{max-width:860px;margin:0 auto;padding:16px 14px 60px}
-.banner{background:var(--warnbg);border:1px solid #e0c36a;color:var(--warn);border-radius:10px;padding:12px 14px;font-size:15px;margin:0 0 14px}
-.banner.bad{background:var(--badbg);border:1px solid #e8a0a0;color:var(--bad);font-weight:700}
-.banner.info{background:#eef3ff;border:1px solid #c3d3f5;color:#0b3d91}
-.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:0 0 12px}
-.card h2{margin:0 0 4px;font-size:20px}
-.card h3{margin:18px 0 6px;font-size:18px}
-.meta{color:var(--mut);font-size:15px}
-.meta b{color:var(--ink)}
-.kv{display:grid;grid-template-columns:130px 1fr;gap:4px 10px;font-size:17px;margin:10px 0}
-.kv dt{color:var(--mut)}
-.kv dd{margin:0}
-input[type=search],select{width:100%;font-size:18px;padding:12px;border:1px solid #bbb;border-radius:10px;background:#fff;margin:0 0 10px}
-.row{display:flex;gap:10px}.row>*{flex:1}
-a.btn,button.btn{display:inline-block;background:var(--acc);color:#fff;text-decoration:none;font-weight:700;padding:12px 18px;border-radius:10px;font-size:17px;border:0;cursor:pointer;font-family:inherit}
-a.btn.ghost,button.btn.ghost{background:#fff;color:var(--acc);border:2px solid var(--acc)}
-button.btn.small,a.btn.small{padding:8px 12px;font-size:15px;margin:2px 4px 2px 0}
-ul,ol{margin:6px 0;padding-left:22px}
-li{margin:4px 0}
-.label{display:inline-block;background:#eef3ff;color:#0b3d91;border:1px solid #c3d3f5;border-radius:999px;padding:3px 10px;font-size:14px;font-weight:700}
-.badge{display:inline-block;border-radius:999px;padding:3px 10px;font-size:14px;font-weight:700}
-.badge.aktif{background:var(--okbg);color:#1b5e20}
-.badge.rusak{background:var(--badbg);color:var(--bad)}
-.badge.perawatan{background:var(--warnbg);color:var(--warn)}
-.badge.nonaktif{background:#eee;color:var(--mut)}
-.small{font-size:14px;color:var(--mut)}
-.count{font-size:15px;color:var(--mut);margin:0 0 10px}
-footer{color:var(--mut);font-size:14px;text-align:center;padding:20px}
-@media (max-width:520px){body{font-size:17px}.kv{grid-template-columns:110px 1fr}}
-</style>
+<script>
+  // Situs dipindah ke Vercel (2026-12-10). QR lama tetap berfungsi:
+  // parameter ?id= diteruskan apa adanya. Backup versi lama ada di /backup/.
+  location.replace('https://kesladksry.vercel.app/' + location.search);
+</script>
 </head>
 <body>
-<header><h1>SOP Alat</h1><p>Scan QR pada alat &rarr; halaman ini menampilkan identitas alat dan SOP pengoperasiannya.</p></header>
-<main id="app"><p>Memuat data&hellip;</p></main>
-<script src="data/inventory.js"></script>
-<script src="data/sop.js"></script>
-<script>
-(function(){
-  var app=document.getElementById('app');
-function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
-function sopFor(item){var m=window.JENIS_TO_SOP||{};var sid=item.sop_id||m[item.nama_kanonik];return (window.SOP_TEMPLATES||{})[sid]||null;}
-function banner(sop){
-  if(sop&&sop.sumber_sop==='manual_resmi'){return '<p class="banner info"><b>Disusun berdasarkan manual resmi</b> — '+esc(sop.sumber_keterangan||'')+'.</p>';}
-  if(sop&&sop.sumber_sop==='panduan_klinik_tepercaya'){return '<p class="banner info"><b>Disusun berdasarkan panduan klinik tepercaya</b> — '+esc(sop.sumber_keterangan||'')+'.</p>';}
-  if(sop&&sop.sumber_sop==='sop_lokal'){return '<p class="banner info"><b>Prosedur resmi RS</b></p>';}
-  return '<p class="banner"><b>SOP Umum</b></p>';
-}
-function tingkatLabel(sop){if(!sop)return 'SOP umum';if(sop.sumber_sop==='manual_resmi')return 'Berdasarkan manual resmi';if(sop.sumber_sop==='panduan_klinik_tepercaya')return 'Berdasarkan panduan klinik tepercaya';if(sop.sumber_sop==='sop_lokal')return 'Prosedur resmi RS';return 'SOP umum';}
-function statusBadge(st){var c=(st||'Aktif').toLowerCase();return '<span class="badge '+c+'">'+esc(st||'Aktif')+'</span>';}
-function statusWarning(st){
-  if(!st||st==='Aktif')return '';
-  var msg={'Rusak':'Status alat: Rusak — JANGAN gunakan alat ini. Laporkan ke tim biomedis.',
-           'Perawatan':'Status alat: Perawatan — alat sedang diperbaiki. JANGAN gunakan sebelum dinyatakan siap.',
-           'Nonaktif':'Status alat: Nonaktif — alat sudah tidak dipakai.'}[st];
-  return '<p class="banner bad">'+esc(msg||('Status alat: '+st))+'</p>';
-}
-function detailHTML(item){
-  var sop=sopFor(item);
-  var h=statusWarning(item.status);
-  h+='<div class="card"><span class="label">'+esc(item.tim)+' &middot; '+esc(item.tim_nama)+'</span> '+statusBadge(item.status);
-  h+='<h2>'+esc(item.nama_kanonik)+'</h2>';
-  h+='<dl class="kv">';
-  h+='<dt>NO Intern</dt><dd><b>'+esc(item.no_intern)+'</b></dd>';
-  h+='<dt>Nama alat</dt><dd>'+esc(item.nama_alat)+'</dd>';
-  h+='<dt>Merek</dt><dd>'+esc(item.merek)+'</dd>';
-  h+='<dt>Type/Model</dt><dd>'+esc(item.type)+'</dd>';
-  h+='<dt>Daya</dt><dd>'+esc(item.daya)+'</dd>';
-  h+='<dt>Ruang</dt><dd>'+esc(item.ruang)+'</dd>';
-  h+='<dt>Departemen</dt><dd>'+esc(item.departemen)+'</dd>';
-  h+='<dt>Status</dt><dd>'+esc(item.status||'Aktif')+'</dd>';
-  h+='</dl></div>';
-  if(!sop){h+='<div class="card"><p>SOP untuk jenis alat ini belum tersedia. Ikuti manual resmi alat ini dan instruksi penanggung jawab ruangan.</p></div>';return h;}
-  h+='<div class="card"><h2>'+esc(sop.judul)+'</h2>'+banner(sop);
-  h+='<p class="small">Jenis: '+esc(item.nama_kanonik)+' &middot; Tingkat: '+esc(tingkatLabel(sop))+' &middot; Jumlah unit jenis ini: '+esc((window.JENIS_JUMLAH||{})[item.nama_kanonik]||'')+'</p>';
-  function sec(t,arr,ordered){if(!arr||!arr.length)return '';var tag=ordered?'ol':'ul';var s='<h3>'+t+'</h3><'+tag+'>';arr.forEach(function(x){s+='<li>'+esc(x)+'</li>';});return s+'</'+tag+'>';}
-  h+=sec('Persiapan',sop.persiapan);
-  h+=sec('Langkah pengoperasian',sop.langkah,true);
-  h+=sec('Setelah dipakai',sop.setelah_pakai);
-  h+=sec('Keselamatan',sop.keselamatan);
-  if(sop.troubleshooting&&sop.troubleshooting.length){h+='<h3>Bila ada masalah</h3><ul>';sop.troubleshooting.forEach(function(t){h+='<li><b>'+esc(t.gejala)+':</b> '+esc(t.tindakan)+'</li>';});h+='</ul>';}
-  if(sop.catatan){h+='<p class="small">'+esc(sop.catatan)+'</p>';}
-  if(sop.manual_resmi){h+='<h3>Manual resmi</h3><p><a href="'+esc(sop.manual_resmi)+'" target="_blank" rel="noopener">Buka manual resmi</a></p><p class="small">'+esc(sop.manual_resmi_catatan||'')+'</p>';}
-  h+='</div>';
-  return h;
-}
-  function getId(){try{var p=new URLSearchParams(location.search);return p.get('id');}catch(e){return null;}}
-  var id=getId();
-  if(!id){
-    app.innerHTML='<div class="card"><h2>Halaman ini hanya bisa dibuka lewat QR pada alat</h2><p>Scan kode QR yang ditempel pada alat untuk melihat SOP pengoperasiannya. Bila QR rusak atau tidak bisa dipindai, hubungi tim biomedis.</p></div>';
-  }else{
-    var found=null;
-    for(var i=0;i<window.INVENTORY.length;i++){if(window.INVENTORY[i].no_intern===id){found=window.INVENTORY[i];break;}}
-    if(found){app.innerHTML=detailHTML(found);}
-    else{app.innerHTML='<div class="card"><h2>Alat tidak ditemukan</h2><p>ID <b>'+esc(id)+'</b> tidak ada di data inventori ini. Mungkin alat sudah dihapus dari master data, atau QR-nya sudah tidak berlaku. Hubungi tim biomedis.</p></div>';}
-  }
-})();
-</script>
+<p>Memindahkan ke halaman SOP… <a href="https://kesladksry.vercel.app/">Klik di sini bila tidak berpindah otomatis.</a></p>
 </body>
 </html>
